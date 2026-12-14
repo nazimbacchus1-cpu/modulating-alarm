@@ -32,18 +32,21 @@
       --accent: #1d4ed8;
       --border: #222222;
     }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    html, body { overscroll-behavior: none; }
+    button, select, input, .chip, .step-btn { touch-action: manipulation; }
     body {
       margin: 0;
       background: var(--bg);
       color: var(--text);
       display: flex;
       justify-content: center;
-      min-height: 100vh;
-      padding: 20px;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      padding: 16px 20px;
       transition: background 0.3s, color 0.3s;
     }
-    .app { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 16px; }
+    .app { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 12px; overflow-anchor: none; }
     header { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
     h1 { margin: 0; font-size: 28px; font-weight: 700; }
     .clock-wrap { text-align: center; padding: 4px 0; }
@@ -103,6 +106,9 @@
       height: 54px;
       width: 78px;
       overflow-y: scroll;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
+      -webkit-overflow-scrolling: touch;
       scroll-snap-type: y mandatory;
       scrollbar-width: none;
       -ms-overflow-style: none;
@@ -289,7 +295,7 @@
     <p class="note">
       Keep this app open &amp; plugged in overnight. While armed it keeps the screen awake — tap Nightstand for a dim clock-only screen. With Repeat days set, it re-arms itself after you stop it. Volume up; test once with the silent switch on.<br/>
       Tap <b>Share → Add to Home Screen</b> for full-screen mode.<br/>
-      <span style="opacity: 0.75; font-weight: 600;">Build v20</span>
+      <span style="opacity: 0.75; font-weight: 600;">Build v21</span>
     </p>
   </div>
 
