@@ -292,7 +292,7 @@
 
     <div class="card progress-wrap" id="statusBox">
       <div class="row">
-        <span id="statusLabel" style="color: var(--accent); font-weight: 700;">Chime Ramping Up...</span>
+        <span id="statusLabel" style="color: var(--accent); font-weight: 700;">Ready</span>
         <span id="swellPct">0%</span>
       </div>
       <div class="bar-bg"><div class="bar-fill" id="barFill"></div></div>
@@ -304,7 +304,7 @@
     <p class="note">
       Keep this app open &amp; plugged in overnight. While armed it keeps the screen awake — tap Nightstand for a dim clock-only screen. With Repeat days set, it re-arms itself after you stop it. Volume up; test once with the silent switch on.<br/>
       Tap <b>Share → Add to Home Screen</b> for full-screen mode.<br/>
-      <span style="opacity: 0.75; font-weight: 600;">Build v27</span>
+      <span style="opacity: 0.75; font-weight: 600;">Build v28</span>
     </p>
   </div>
 
@@ -1057,8 +1057,30 @@
       if (isRinging) return;
       initAudioNonBlocking();
       if (audioCtx && audioCtx.state !== 'running') {
-        await audioCtx.resume();
+        await Promise.race([
+          audioCtx.resume().catch(() => {}),
+          new Promise(r => setTimeout(r, 800))
+        ]);
+        if (audioCtx.state !== 'running') {
+          // Stuck context (iOS 'interrupted'): rebuild it fresh.
+          try { await audioCtx.close(); } catch (e) {}
+          audioCtx = null;
+          initAudioNonBlocking();
+          await Promise.race([
+            audioCtx.resume().catch(() => {}),
+            new Promise(r => setTimeout(r, 800))
+          ]);
+        }
+        audioStateLabel.textContent = `Audio Engine: ${audioCtx.state.toUpperCase()}`;
       }
+      // Unlock iOS output with a silent buffer inside the tap gesture.
+      try {
+        const buf = audioCtx.createBuffer(1, 1, 22050);
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        src.connect(audioCtx.destination);
+        src.start(0);
+      } catch (e) {}
       isRinging = true;
       ringKind = kind;
       if (kind === 'alarm') {
