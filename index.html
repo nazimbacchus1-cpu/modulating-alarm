@@ -207,6 +207,7 @@
     <div class="clock-wrap">
       <div class="date-display" id="liveDate">---</div>
       <div class="clock-display" id="liveClock">--:--:--</div>
+      <div id="greeting" style="font-size:17px; font-weight:600; color:var(--sub); margin-top:2px;"></div>
     </div>
 
     <div class="card">
@@ -295,13 +296,14 @@
     <p class="note">
       Keep this app open &amp; plugged in overnight. While armed it keeps the screen awake — tap Nightstand for a dim clock-only screen. With Repeat days set, it re-arms itself after you stop it. Volume up; test once with the silent switch on.<br/>
       Tap <b>Share → Add to Home Screen</b> for full-screen mode.<br/>
-      <span style="opacity: 0.75; font-weight: 600;">Build v21</span>
+      <span style="opacity: 0.75; font-weight: 600;">Build v22</span>
     </p>
   </div>
 
   <div id="nightOverlay" class="hidden">
     <div id="nightDate">---</div>
     <div id="nightTime">--:--</div>
+    <div id="nightGreet" style="font-size:20px; font-weight:600; color:#6b7280;"></div>
     <div id="nightAlarm"></div>
     <div id="nightHint">Tap anywhere to show controls</div>
   </div>
@@ -387,6 +389,14 @@
 
     const liveDate = document.getElementById('liveDate');
     const liveClock = document.getElementById('liveClock');
+    const greeting = document.getElementById('greeting');
+    const nightGreet = document.getElementById('nightGreet');
+    const OWNER_NAME = 'Laura';
+    function greetingText() {
+      const h = new Date().getHours();
+      const part = h < 5 ? 'Still up' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+      return `${part}, ${OWNER_NAME}`;
+    }
     const timeDisplayArea = document.getElementById('timeDisplayArea');
     const selectedTimeBadge = document.getElementById('selectedTimeBadge');
     const presetSelect = document.getElementById('presetSelect');
@@ -726,6 +736,8 @@
       const bg = [0,0,0].map((v,i) => Math.round(v + ([253,224,171][i] - v) * sunrise));
       nightOverlay.style.backgroundColor = `rgb(${bg[0]},${bg[1]},${bg[2]})`;
       nightTime.style.color = sunrise > 0.45 ? '#92400e' : '#9ca3af';
+      nightGreet.textContent = greetingText();
+      nightGreet.style.color = sunrise > 0.45 ? '#b45309' : '#6b7280';
       nightDate.style.color = sunrise > 0.45 ? '#b45309' : '#4b5563';
       nightDate.textContent = now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
       nightTime.textContent = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
@@ -943,7 +955,9 @@
       statusBox.classList.add('active');
       statusLabel.textContent = kind === 'preview'
         ? 'Previewing preset...'
-        : (swellMode.value === 'repeat' ? 'Chime Swelling (repeating)...' : 'Chime Ramping Up...');
+        : kind === 'alarm'
+          ? greetingText()
+          : (swellMode.value === 'repeat' ? 'Chime Swelling (repeating)...' : 'Chime Ramping Up...');
       armBtn.textContent = kind === 'preview' ? 'Stop Preview' : 'Stop Alarm';
       armBtn.className = 'stop';
       snoozeBtn.classList.toggle('hidden', kind !== 'alarm');
@@ -1161,6 +1175,7 @@
         minute: '2-digit',
         second: '2-digit'
       });
+      greeting.textContent = greetingText();
       if (nightClockOn) updateNightClock();
       updateSkipBtn();
       updateWakeWarn();
@@ -1191,6 +1206,9 @@
     updateClockAndDate();
     setInterval(updateClockAndDate, 250);
     loadSettings();
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
   </script>
 </body>
 </html>
