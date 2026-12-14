@@ -195,6 +195,12 @@
     #nightDate { font-size: 18px; font-weight: 600; color: #4b5563; }
     #nightAlarm { font-size: 16px; font-weight: 700; color: #3b82f6; }
     #nightHint { font-size: 12px; color: #374151; margin-top: 24px; }
+    #nightOverlay > div:not(#nightSun) { position: relative; z-index: 2; }
+    #nightSun {
+      position: absolute; left: 50%; width: 180px; height: 180px; border-radius: 50%;
+      transform: translateX(-50%); z-index: 1; pointer-events: none; opacity: 0;
+      background: radial-gradient(circle, #fff7cc 0%, #fde68a 45%, rgba(251,191,36,0) 72%);
+    }
   </style>
 </head>
 <body>
@@ -296,11 +302,12 @@
     <p class="note">
       Keep this app open &amp; plugged in overnight. While armed it keeps the screen awake — tap Nightstand for a dim clock-only screen. With Repeat days set, it re-arms itself after you stop it. Volume up; test once with the silent switch on.<br/>
       Tap <b>Share → Add to Home Screen</b> for full-screen mode.<br/>
-      <span style="opacity: 0.75; font-weight: 600;">Build v23</span>
+      <span style="opacity: 0.75; font-weight: 600;">Build v24</span>
     </p>
   </div>
 
   <div id="nightOverlay" class="hidden">
+    <div id="nightSun"></div>
     <div id="nightDate">---</div>
     <div id="nightTime">--:--</div>
     <div id="nightGreet" style="font-size:20px; font-weight:600; color:#6b7280;"></div>
@@ -436,6 +443,7 @@
     const nightTime = document.getElementById('nightTime');
     const nightDate = document.getElementById('nightDate');
     const nightAlarm = document.getElementById('nightAlarm');
+    const nightSun = document.getElementById('nightSun');
     const snoozeSelect = document.getElementById('snoozeSelect');
     const skipBtn = document.getElementById('skipBtn');
     const wakeWarn = document.getElementById('wakeWarn');
@@ -738,20 +746,46 @@
       nightClockOn = false;
       nightOverlay.classList.add('hidden');
     }
+    const DAWN_STOPS = [
+      // p, top, middle, bottom — night -> pre-dawn -> dawn -> morning
+      [0,   [2,6,23],     [15,23,42],   [30,27,75]],
+      [0.5, [49,46,129],  [109,40,217], [194,65,12]],
+      [0.8, [253,164,175],[251,146,60], [253,230,138]],
+      [1,   [186,230,253],[254,243,199],[253,230,138]]
+    ];
+    function dawnColor(p, idx) {
+      for (let i = 1; i < DAWN_STOPS.length; i++) {
+        if (p <= DAWN_STOPS[i][0]) {
+          const [p0, ...c0] = DAWN_STOPS[i - 1];
+          const [p1, ...c1] = DAWN_STOPS[i];
+          const t = (p - p0) / (p1 - p0);
+          const rgb = c0[idx].map((v, j) => Math.round(v + (c1[idx][j] - v) * t));
+          return `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
+        }
+      }
+      const c = DAWN_STOPS[DAWN_STOPS.length - 1][idx + 1];
+      return `rgb(${c[0]},${c[1]},${c[2]})`;
+    }
     function updateNightClock() {
       const now = new Date();
-      // Sunrise: brighten the nightstand screen over the last 10 minutes.
+      // Sunrise: over the last 60 minutes the nightstand sky goes
+      // deep night -> purple pre-dawn -> orange dawn -> morning light,
+      // with the sun rising in the final half hour.
       const target = snoozeEndTime || alarmTarget;
-      let sunrise = 0;
+      let dawn = 0;
       if (target) {
         const minsTo = (target - Date.now()) / 60000;
-        if (minsTo <= 10 && minsTo > -1) sunrise = Math.min(1, Math.max(0, 1 - minsTo / 10));
+        if (minsTo <= 60 && minsTo > -1) dawn = Math.min(1, Math.max(0, 1 - minsTo / 60));
       }
-      const bg = [0,0,0].map((v,i) => Math.round(v + ([253,224,171][i] - v) * sunrise));
-      nightOverlay.style.backgroundColor = `rgb(${bg[0]},${bg[1]},${bg[2]})`;
-      nightTime.style.color = sunrise > 0.45 ? '#92400e' : '#9ca3af';
+      window.__dawnP = dawn;
+      nightOverlay.style.background = `linear-gradient(to bottom, ${dawnColor(dawn,0)} 0%, ${dawnColor(dawn,1)} 55%, ${dawnColor(dawn,2)} 100%)`;
+      const sunP = Math.min(1, Math.max(0, (dawn - 0.5) * 2));
+      nightSun.style.opacity = sunP;
+      nightSun.style.bottom = `${-14 + sunP * 30}%`;
+      nightTime.style.color = dawn > 0.55 ? '#7c2d12' : '#9ca3af';
       paintGreeting(nightGreet);
-      nightDate.style.color = sunrise > 0.45 ? '#b45309' : '#4b5563';
+      nightDate.style.color = dawn > 0.55 ? '#9a3412' : '#4b5563';
+      nightAlarm.style.color = dawn > 0.55 ? '#9a3412' : '#3b82f6';
       nightDate.textContent = now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
       nightTime.textContent = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
       if (snoozeEndTime) {
