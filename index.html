@@ -44,7 +44,8 @@
       min-height: 100dvh;
       overflow-x: hidden;
       padding: 16px 20px;
-      transition: background 0.3s, color 0.3s;
+      transition: background 1s linear, color 0.3s;
+      background-attachment: fixed;
     }
     .app { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 12px; overflow-anchor: none; }
     header { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
@@ -302,7 +303,7 @@
     <p class="note">
       Keep this app open &amp; plugged in overnight. While armed it keeps the screen awake — tap Nightstand for a dim clock-only screen. With Repeat days set, it re-arms itself after you stop it. Volume up; test once with the silent switch on.<br/>
       Tap <b>Share → Add to Home Screen</b> for full-screen mode.<br/>
-      <span style="opacity: 0.75; font-weight: 600;">Build v24</span>
+      <span style="opacity: 0.75; font-weight: 600;">Build v25</span>
     </p>
   </div>
 
@@ -746,6 +747,57 @@
       nightClockOn = false;
       nightOverlay.classList.add('hidden');
     }
+    // Time-of-day sky: hour -> top/middle/bottom. Blends continuously.
+    const SKY_STOPS = [
+      [0,    [2,6,23],     [15,23,42],   [30,27,75]],    // deep night
+      [5,    [2,6,23],     [15,23,42],   [30,27,75]],
+      [6.5,  [253,164,175],[251,146,60], [253,230,138]], // sunrise
+      [8,    [186,230,253],[224,242,254],[254,243,199]], // morning
+      [12,   [125,211,252],[186,230,253],[224,242,254]], // midday
+      [16,   [147,197,253],[191,219,254],[254,215,170]], // afternoon
+      [18,   [251,146,60], [244,114,182],[124,58,237]],  // sunset
+      [19.5, [76,29,149],  [49,46,129],  [30,27,75]],    // dusk
+      [21,   [2,6,23],     [15,23,42],   [30,27,75]],    // night
+      [24,   [2,6,23],     [15,23,42],   [30,27,75]]
+    ];
+    function skyColor(hour, idx) {
+      hour = ((hour % 24) + 24) % 24;
+      for (let i = 1; i < SKY_STOPS.length; i++) {
+        if (hour <= SKY_STOPS[i][0]) {
+          const [h0, ...c0] = SKY_STOPS[i - 1];
+          const [h1, ...c1] = SKY_STOPS[i];
+          const t = h1 === h0 ? 0 : (hour - h0) / (h1 - h0);
+          const rgb = c0[idx].map((v, j) => Math.round(v + (c1[idx][j] - v) * t));
+          return rgb;
+        }
+      }
+      return SKY_STOPS[0][idx + 1];
+    }
+    function skyGradient(hour) {
+      const c = i => { const r = skyColor(hour, i); return `rgb(${r[0]},${r[1]},${r[2]})`; };
+      return `linear-gradient(to bottom, ${c(0)} 0%, ${c(1)} 55%, ${c(2)} 100%)`;
+    }
+    function skyIsDark(hour) {
+      const mid = skyColor(hour, 1);
+      return (mid[0] * 0.299 + mid[1] * 0.587 + mid[2] * 0.114) < 110;
+    }
+    let lastSkyMinute = -1;
+    function updateSky() {
+      const now = new Date();
+      const minuteKey = now.getHours() * 60 + now.getMinutes();
+      if (minuteKey === lastSkyMinute) return;
+      lastSkyMinute = minuteKey;
+      const hour = now.getHours() + now.getMinutes() / 60;
+      document.body.style.background = skyGradient(hour);
+      const dark = skyIsDark(hour);
+      document.body.classList.toggle('sky-dark', dark);
+      const root = document.documentElement.style;
+      root.setProperty('--card', dark ? 'rgba(17,24,39,0.85)' : 'rgba(255,255,255,0.88)');
+      root.setProperty('--text', dark ? '#e5e7eb' : '#111827');
+      root.setProperty('--sub', dark ? '#9ca3af' : '#4b5563');
+      root.setProperty('--border', dark ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.08)');
+      root.setProperty('--bg', dark ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.65)');
+    }
     const DAWN_STOPS = [
       // p, top, middle, bottom — night -> pre-dawn -> dawn -> morning
       [0,   [2,6,23],     [15,23,42],   [30,27,75]],
@@ -778,14 +830,26 @@
         if (minsTo <= 60 && minsTo > -1) dawn = Math.min(1, Math.max(0, 1 - minsTo / 60));
       }
       window.__dawnP = dawn;
-      nightOverlay.style.background = `linear-gradient(to bottom, ${dawnColor(dawn,0)} 0%, ${dawnColor(dawn,1)} 55%, ${dawnColor(dawn,2)} 100%)`;
-      const sunP = Math.min(1, Math.max(0, (dawn - 0.5) * 2));
-      nightSun.style.opacity = sunP;
-      nightSun.style.bottom = `${-14 + sunP * 30}%`;
-      nightTime.style.color = dawn > 0.55 ? '#7c2d12' : '#9ca3af';
+      const hourNow = now.getHours() + now.getMinutes() / 60;
+      if (dawn > 0) {
+        // Last hour before the alarm: sunrise sequence wins over the clock sky.
+        nightOverlay.style.background = `linear-gradient(to bottom, ${dawnColor(dawn,0)} 0%, ${dawnColor(dawn,1)} 55%, ${dawnColor(dawn,2)} 100%)`;
+        const sunP = Math.min(1, Math.max(0, (dawn - 0.5) * 2));
+        nightSun.style.opacity = sunP;
+        nightSun.style.bottom = `${-14 + sunP * 30}%`;
+        nightTime.style.color = dawn > 0.55 ? '#7c2d12' : '#9ca3af';
+      } else {
+        nightOverlay.style.background = skyGradient(hourNow);
+        const arc = (hourNow - 6) / 13; // sun crosses 6 AM -> 7 PM
+        const sunUp = arc > 0 && arc < 1;
+        nightSun.style.opacity = sunUp ? Math.sin(arc * Math.PI) : 0;
+        nightSun.style.bottom = `${-6 + Math.sin(Math.max(0, Math.min(1, arc)) * Math.PI) * 55}%`;
+        nightTime.style.color = skyIsDark(hourNow) ? '#9ca3af' : '#7c2d12';
+      }
       paintGreeting(nightGreet);
-      nightDate.style.color = dawn > 0.55 ? '#9a3412' : '#4b5563';
-      nightAlarm.style.color = dawn > 0.55 ? '#9a3412' : '#3b82f6';
+      const lightSky = dawn > 0.55 || (dawn === 0 && !skyIsDark(hourNow));
+      nightDate.style.color = lightSky ? '#9a3412' : '#6b7280';
+      nightAlarm.style.color = lightSky ? '#9a3412' : '#60a5fa';
       nightDate.textContent = now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
       nightTime.textContent = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
       if (snoozeEndTime) {
@@ -1223,6 +1287,7 @@
         second: '2-digit'
       });
       paintGreeting(greeting);
+      updateSky();
       if (nightClockOn) updateNightClock();
       updateSkipBtn();
       updateWakeWarn();
