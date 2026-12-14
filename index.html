@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <title>Modulating Alarm</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAD8ElEQVR4nO3cz23bSBjG4clmGwiwCHLIfZvYDraCtJIC0koqSAcpxadgWwiwBwGCYfu1KYpDfjN8nnOgcD79NKSpP+8+fPq7wUv+OPoAqEscROIgEgeROIjEQSQOInEQiYNIHETiIBIHkTiIxEEkDiJxEImDSBxE4iASB5E4iMRBJA4icRCJg0gcROIgEgeROIjEQSQOInEQiYNIHETiIBIHkTiI5o/j1/ffAz1sKX8efQAd9X7+Lo//8cv7rv/Lgd5N+Tukz7PY9ins/fhFzH9aYbU549j5dTzlttFmjYNNnCWODS9Oz/B3ysVZ4mCFaePY7Tpg1guONnEc3O9EcWxyrXCeC452qji41Zx3SK+uL/ROd0gnvuBoc7+3ctHj+bs85vSnmMl3Du7hmoOoUBzT79JLlBpClTguQyk1mv1VG0KJOB6Po85odlZwCFUuSJ+MY4c/ER++PSz8l5+/fu56JO2I5S9RJY7Wf0DLa3jd5q3ULKOViqP1GdNWTTy3SSVly2jV4mjbDatfE8+trqRyGa1gHO3uke2ZxWO3JlK8jFYzjrZ2cEdl8djCROqX0crG0W58c6tCFo8tSaT+u3cl7nO86DKyEctoyw5p+QKPUnfnWKJgFk/scI+kn7o7x5vql9EGOchk1DgGGvpAh/rEkHEMN+7hDvhisGuOQad8NdYlyEg7x+hltNGWMEwcY431FQMtZIw4BhroEqMsZ4w4OMQAcYzyOrvJEIuqHscQQ1yn/tJKx1F/fHcqvsC6cRQf3FYqL7NuHByuSxz3f7K+8utpc/cvttNXGXp9kbr+J1km0PvrLdu/t/LiEd+UyKm2jaub3na5f8hL7PQTDMs3knOW0Vp7+PbwZh87fxNu4zjePHqnmxUWNvHr++9tp9rrLfvX15PWcNpt4yptHuvmeadep5Xr4Rb5TvCUeu++3e9zfPzy/skanFBWeD7DHca40wXpko3EOaW9dVm68+tq7zukto3V9h9dldvnto2rOqOoEgcFiYNIHEQl4qhzli2iyEBKxEFN4iASB5E4iI6Po8jFVzUVxnJ8HJQlDiJxEImDSBxEW36G9K9/f271UKz2349/tnooOweROIjEQSQOInEQiYNosF8wZk92DiJxEImDSBxE4iASB5E4iMRBJA4icRCJg0gcROIgEgeROIjEQSQOInEQiYNIHETiIBIHkTiIxEEkDiJxEImDSBxE4iASB5E4iMRBJA4icRCJg0gcROIgEgeROIjEQSQOInEQiYNIHETiIBIHkTiIxEEkDiJxEImDSBxE4iASB5E4iMRBJA4icRCJg0gcROIgEgeROIjEQSQOInEQiYNIHET/A+1TF733KeWcAAAAAElFTkSuQmCC" />
+  <meta name="apple-mobile-web-app-title" content="Alarm" />
+  <meta name="theme-color" content="#111827" />
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --card: #ffffff;
+      --text: #111827;
+      --sub: #6b7280;
+      --accent: #2563eb;
+      --danger: #dc2626;
+      --warn: #d97706;
+      --border: #e5e7eb;
+    }
+    body.nightstand {
+      --bg: #000000;
+      --card: #111111;
+      --text: #9ca3af;
+      --sub: #4b5563;
+      --accent: #1d4ed8;
+      --border: #222222;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+      transition: background 0.3s, color 0.3s;
+    }
+    .app { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 16px; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+    h1 { margin: 0; font-size: 28px; font-weight: 700; }
+    .clock-wrap { text-align: center; padding: 4px 0; }
+    .date-display { font-size: 16px; font-weight: 600; color: var(--sub); margin-bottom: 4px; }
+    .clock-display { font-size: 46px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .card { background: var(--card); border-radius: 16px; padding: 18px; box-shadow: 0 2px 10px rgba(0,0,0,0.04); }
+    .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    label { font-weight: 600; font-size: 16px; }
+    select {
+      width: 100%; font-size: 18px; font-weight: 600; padding: 12px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    }
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .preset-desc { font-size: 13px; color: var(--sub); margin-top: 8px; }
+
+    /* Rolodex Picker (1 row) */
+    .wheel-wrapper {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 54px;
+      overflow: hidden;
+      background: var(--bg);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .wheel-highlight {
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      height: 42px;
+      top: 6px;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: rgba(128, 128, 128, 0.08);
+      border-radius: 8px;
+      pointer-events: none;
+    }
+    .wheel-fade {
+      display: none;
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(
+        to bottom,
+        var(--bg) 0%,
+        rgba(0,0,0,0) 32%,
+        rgba(0,0,0,0) 68%,
+        var(--bg) 100%
+      );
+      opacity: 0.78;
+    }
+    .wheel-col {
+      height: 54px;
+      width: 78px;
+      overflow-y: scroll;
+      scroll-snap-type: y mandatory;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding: 6px 0;
+      text-align: center;
+      z-index: 1;
+    }
+    .wheel-col::-webkit-scrollbar { display: none; }
+    .wheel-item {
+      height: 42px;
+      line-height: 42px;
+      font-size: 24px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      scroll-snap-align: center;
+      color: var(--sub);
+      transition: transform 0.12s, color 0.12s;
+      cursor: pointer;
+    }
+    .wheel-item.active {
+      color: var(--text);
+      font-weight: 700;
+      transform: scale(1.08);
+    }
+    .wheel-colon {
+      font-size: 24px;
+      font-weight: 700;
+      padding: 0 2px;
+      color: var(--text);
+      z-index: 1;
+    }
+
+    /* Single-Row Window (Shown when alarm is set) */
+    .single-row-box {
+      display: none;
+      justify-content: center;
+      align-items: center;
+      height: 54px;
+      background: var(--bg);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      font-size: 32px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      letter-spacing: 1px;
+    }
+
+    .progress-wrap { display: none; flex-direction: column; gap: 8px; }
+    .progress-wrap.active { display: flex; }
+    .bar-bg { width: 100%; height: 10px; background: var(--border); border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.2s linear; }
+    button {
+      width: 100%; padding: 16px; border: none; border-radius: 14px; font-size: 18px;
+      font-weight: 700; cursor: pointer; color: #fff; background: var(--accent);
+    }
+    button.secondary { background: var(--card); color: var(--text); border: 1px solid var(--border); font-size: 16px; }
+    button.armed { background: var(--warn); }
+    button.stop { background: var(--danger); }
+    .pill { padding: 8px 12px; border-radius: 99px; font-size: 13px; width: auto; background: var(--card); color: var(--text); border: 1px solid var(--border); }
+    .note { font-size: 12px; color: var(--sub); text-align: center; line-height: 1.4; }
+    .hidden { display: none !important; }
+    .stepper-row { display: flex; justify-content: center; align-items: center; }
+    .step-btn {
+      width: 78px; padding: 2px 0; font-size: 15px; line-height: 1.2;
+      background: transparent; color: var(--sub); border: none; cursor: pointer;
+    }
+    .step-spacer { width: 14px; }
+    #snoozeBtn { padding: 22px; font-size: 22px; }
+    button.stop { padding: 12px; font-size: 16px; }
+    button:disabled, select:disabled, input:disabled { opacity: 0.45; }
+    .repeat-chips { display: flex; gap: 6px; margin-top: 10px; }
+    .chip {
+      flex: 1; width: auto; padding: 10px 0; border-radius: 99px; font-size: 14px;
+      background: var(--bg); color: var(--sub); border: 1px solid var(--border);
+    }
+    .chip.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+    #nightOverlay {
+      position: fixed; inset: 0; background: #000; z-index: 50;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+      text-align: center; padding: 24px;
+    }
+    #nightTime { font-size: clamp(64px, 18vw, 110px); font-weight: 700; color: #9ca3af; font-variant-numeric: tabular-nums; line-height: 1.05; }
+    #nightDate { font-size: 18px; font-weight: 600; color: #4b5563; }
+    #nightAlarm { font-size: 16px; font-weight: 700; color: #3b82f6; }
+    #nightHint { font-size: 12px; color: #374151; margin-top: 24px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>Alarm</h1>
+      <button class="pill" id="dimBtn">Nightstand</button>
+    </header>
+
+    <div class="clock-wrap">
+      <div class="date-display" id="liveDate">---</div>
+      <div class="clock-display" id="liveClock">--:--:--</div>
+    </div>
+
+    <div class="card">
+      <div class="row" id="wakeHeaderRow">
+        <label>Wake-Up Time</label>
+        <span id="selectedTimeBadge" style="color: var(--accent); font-weight: 700;">07:30 AM</span>
+      </div>
+
+      <!-- Dynamic Time Display Container -->
+      <div id="timeDisplayArea"></div>
+      <div class="row" style="margin-top:14px; margin-bottom:0;">
+        <label style="font-size:14px;">Repeat</label>
+        <span id="repeatSummary" style="color: var(--sub); font-weight: 600; font-size:14px;">Once</span>
+      </div>
+      <div class="repeat-chips" id="repeatChips">
+        <button class="chip" data-day="0">Su</button>
+        <button class="chip" data-day="1">Mo</button>
+        <button class="chip" data-day="2">Tu</button>
+        <button class="chip" data-day="3">We</button>
+        <button class="chip" data-day="4">Th</button>
+        <button class="chip" data-day="5">Fr</button>
+        <button class="chip" data-day="6">Sa</button>
+      </div>
+    </div>
+
+    <p class="note hidden" id="armedInfo" style="font-weight:700;"></p>
+    <p class="note hidden" id="wakeWarn" style="color: var(--warn); font-weight:700;"></p>
+    <button class="secondary hidden" id="snoozeBtn">Snooze (9 min)</button>
+    <button id="armBtn">Set Alarm</button>
+    <button class="secondary hidden" id="skipBtn" style="padding:12px; font-size:15px;">Skip next</button>
+
+    <div class="card" id="presetCard">
+      <div class="row"><label for="presetSelect">Chime Sound Preset</label></div>
+      <select id="presetSelect">
+        <option value="musicbox" selected>Music Box (gentle lullaby notes)</option>
+        <option value="piano">Soft Piano Arpeggio (rolling notes)</option>
+        <option value="harp">Gentle Harp (plucked notes)</option>
+        <option value="vibraphone">Dreamy Vibraphone (slow, floating)</option>
+        <option value="marimba">Warm Marimba (soft wooden notes)</option>
+        <option value="guitar">Soft Guitar Picking (low, warm)</option>
+        <option value="celesta">Starlight Celesta (high, sparse)</option>
+      </select>
+      <div class="preset-desc" id="presetDesc">Music-box notes stepping gently up and down, like a lullaby.</div>
+      <button class="secondary" id="previewBtn" style="margin-top:12px; padding:12px;">Preview Preset (5 sec)</button>
+    </div>
+
+    <div class="card" id="rampCard">
+      <div class="row">
+        <label for="rampSlider">Volume Ramp Duration</label>
+        <span id="rampVal" style="color: var(--sub); font-weight: 600;">40 sec</span>
+      </div>
+      <input type="range" id="rampSlider" min="15" max="120" step="5" value="40" />
+      <div class="row" style="margin-top:12px; margin-bottom:0;">
+        <label for="maxVolSlider" style="font-size:14px;">Max Volume</label>
+        <span id="maxVolVal" style="color: var(--sub); font-weight: 600; font-size:14px;">100%</span>
+      </div>
+      <input type="range" id="maxVolSlider" min="10" max="100" step="5" value="100" />
+      <div class="row" style="margin-top:12px; margin-bottom:0;">
+        <label for="snoozeSelect" style="font-size:14px;">Snooze length</label>
+        <select id="snoozeSelect" style="width:auto; font-size:14px; padding:8px 10px;">
+          <option value="5">5 min</option>
+          <option value="9" selected>9 min</option>
+          <option value="15">15 min</option>
+        </select>
+      </div>
+      <div class="row" style="margin-top:12px; margin-bottom:0;">
+        <label for="swellMode" style="font-size:14px;">After ramp</label>
+        <select id="swellMode" style="width:auto; font-size:14px; padding:8px 10px;">
+          <option value="hold">Rise &amp; hold</option>
+          <option value="repeat">Repeat swell</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card progress-wrap" id="statusBox">
+      <div class="row">
+        <span id="statusLabel" style="color: var(--accent); font-weight: 700;">Chime Ramping Up...</span>
+        <span id="swellPct">0%</span>
+      </div>
+      <div class="bar-bg"><div class="bar-fill" id="barFill"></div></div>
+      <div style="font-size: 12px; color: var(--sub);" id="audioStateLabel">Audio Engine: Ready</div>
+    </div>
+
+    <button class="secondary" id="testBtn">Test Modulating Chime</button>
+
+    <p class="note">
+      Keep this app open &amp; plugged in overnight. While armed it keeps the screen awake — tap Nightstand for a dim clock-only screen. With Repeat days set, it re-arms itself after you stop it. Volume up; test once with the silent switch on.<br/>
+      Tap <b>Share → Add to Home Screen</b> for full-screen mode.<br/>
+      <span style="opacity: 0.75; font-weight: 600;">Build v20</span>
+    </p>
+  </div>
+
+  <div id="nightOverlay" class="hidden">
+    <div id="nightDate">---</div>
+    <div id="nightTime">--:--</div>
+    <div id="nightAlarm"></div>
+    <div id="nightHint">Tap anywhere to show controls</div>
+  </div>
+
+  <script>
+    let audioCtx = null;
+    let isRinging = false;
+    let isArmed = false;
+    let snoozeEndTime = null;
+    let alarmTarget = null;      // epoch ms of next ring
+    let wakeLock = null;
+    let ringKind = null;         // 'alarm' | 'test' | 'preview'
+    let repeatDays = [];         // 0=Sun .. 6=Sat; empty = one-shot
+    let nightClockOn = false;
+    let nightClockWasOn = false;
+    let wakeLockState = 'unknown'; // held | failed | unsupported | unknown
+    let skipNote = '';
+    let melodyTimer = null;
+    let ringStartTime = 0;
+    let animFrame = null;
+    let activeOscillators = [];
+
+    const ITEM_HEIGHT = 42;
+    let selectedHour = 7;
+    let selectedMin = 30;
+    let selectedAmPm = "AM";
+    let isProgrammaticScroll = false;
+    let wheelReady = false;
+
+    const presets = {
+      musicbox: {
+        desc: "Music-box notes stepping gently up and down, like a lullaby.",
+        melody: [659.25, 783.99, 1046.50, 783.99, 880.00, 783.99,
+                 659.25, 587.33, 523.25, 587.33, 659.25, 783.99],
+        noteSec: 0.9, decaySec: 2.5,
+        harmonics: [[1, 1], [3, 0.15]],
+        wave: "sine", vibratoHz: 2.0, vibratoDepth: 0.0, pulseHz: 0.1, gainScale: 0.7
+      },
+      piano: {
+        desc: "Soft piano-style notes rolling up and down a C-major chord.",
+        melody: [261.63, 329.63, 392.00, 493.88, 587.33, 493.88, 392.00, 329.63],
+        noteSec: 0.55, decaySec: 2.2,
+        harmonics: [[1, 1], [2, 0.3], [3, 0.12]],
+        wave: "triangle", vibratoHz: 2.0, vibratoDepth: 0.0, pulseHz: 0.1, gainScale: 0.65
+      },
+      harp: {
+        desc: "Plucked harp notes climbing and falling in D major.",
+        melody: [293.66, 369.99, 440.00, 493.88, 587.33, 739.99, 880.00, 739.99,
+                 587.33, 493.88, 440.00, 369.99],
+        noteSec: 0.7, decaySec: 3.0,
+        harmonics: [[1, 1], [2, 0.25], [4, 0.08]],
+        wave: "triangle", vibratoHz: 2.0, vibratoDepth: 0.0, pulseHz: 0.1, gainScale: 0.6
+      },
+      vibraphone: {
+        desc: "Slow, floating vibraphone notes in F major — the dreamiest.",
+        melody: [349.23, 440.00, 523.25, 659.25, 587.33, 523.25, 440.00, 392.00],
+        noteSec: 1.1, decaySec: 4.0,
+        harmonics: [[1, 1], [4, 0.1]],
+        wave: "sine", vibratoHz: 2.0, vibratoDepth: 0.0, pulseHz: 0.1, gainScale: 0.65
+      },
+      marimba: {
+        desc: "Warm wooden marimba notes, soft and round.",
+        melody: [261.63, 329.63, 392.00, 440.00, 392.00, 329.63, 293.66, 329.63],
+        noteSec: 0.5, decaySec: 1.2,
+        harmonics: [[1, 1], [4, 0.2]],
+        wave: "sine", vibratoHz: 2.0, vibratoDepth: 0.0, pulseHz: 0.1, gainScale: 0.75
+      },
+      guitar: {
+        desc: "Low, warm fingerpicked guitar pattern in G major.",
+        melody: [196.00, 246.94, 293.66, 392.00, 293.66, 246.94, 220.00, 246.94],
+        noteSec: 0.6, decaySec: 2.4,
+        harmonics: [[1, 1], [2, 0.35], [3, 0.15]],
+        wave: "triangle", vibratoHz: 2.0, vibratoDepth: 0.0, pulseHz: 0.1, gainScale: 0.6
+      },
+      celesta: {
+        desc: "High, sparse celesta notes twinkling like starlight.",
+        melody: [1046.50, 1318.51, 1567.98, 1318.51, 880.00, 783.99, 659.25, 783.99],
+        noteSec: 1.2, decaySec: 3.0,
+        harmonics: [[1, 1], [3, 0.2]],
+        wave: "sine", vibratoHz: 2.0, vibratoDepth: 0.0, pulseHz: 0.1, gainScale: 0.5
+      }
+    };
+
+    const liveDate = document.getElementById('liveDate');
+    const liveClock = document.getElementById('liveClock');
+    const timeDisplayArea = document.getElementById('timeDisplayArea');
+    const selectedTimeBadge = document.getElementById('selectedTimeBadge');
+    const presetSelect = document.getElementById('presetSelect');
+    const presetDesc = document.getElementById('presetDesc');
+    const rampSlider = document.getElementById('rampSlider');
+    const rampVal = document.getElementById('rampVal');
+    const armBtn = document.getElementById('armBtn');
+    const snoozeBtn = document.getElementById('snoozeBtn');
+    const testBtn = document.getElementById('testBtn');
+    const statusBox = document.getElementById('statusBox');
+    const statusLabel = document.getElementById('statusLabel');
+    const barFill = document.getElementById('barFill');
+    const swellPct = document.getElementById('swellPct');
+    const audioStateLabel = document.getElementById('audioStateLabel');
+    const dimBtn = document.getElementById('dimBtn');
+    const swellMode = document.getElementById('swellMode');
+    const armedInfo = document.getElementById('armedInfo');
+    const repeatSummary = document.getElementById('repeatSummary');
+    const previewBtn = document.getElementById('previewBtn');
+    const maxVolSlider = document.getElementById('maxVolSlider');
+    const maxVolVal = document.getElementById('maxVolVal');
+    const nightOverlay = document.getElementById('nightOverlay');
+    const nightTime = document.getElementById('nightTime');
+    const nightDate = document.getElementById('nightDate');
+    const nightAlarm = document.getElementById('nightAlarm');
+    const snoozeSelect = document.getElementById('snoozeSelect');
+    const skipBtn = document.getElementById('skipBtn');
+    const wakeWarn = document.getElementById('wakeWarn');
+
+    function get24HourString() {
+      let h24 = selectedHour % 12;
+      if (selectedAmPm === "PM") h24 += 12;
+      return `${String(h24).padStart(2, '0')}:${String(selectedMin).padStart(2, '0')}`;
+    }
+
+    function getDisplayTimeString() {
+      return `${String(selectedHour).padStart(2, '0')}:${String(selectedMin).padStart(2, '0')} ${selectedAmPm}`;
+    }
+
+    function snapColumnToIndex(colEl, idx, smooth = false) {
+      isProgrammaticScroll = true;
+      colEl.scrollTo({
+        top: idx * ITEM_HEIGHT,
+        behavior: smooth ? 'smooth' : 'auto'
+      });
+      Array.from(colEl.children).forEach((c, i) => c.classList.toggle('active', i === idx));
+      setTimeout(() => { isProgrammaticScroll = false; }, smooth ? 250 : 50);
+    }
+
+    function buildWheel(colEl, items, onSelect) {
+      colEl.innerHTML = '';
+      items.forEach((val, idx) => {
+        const div = document.createElement('div');
+        div.className = 'wheel-item';
+        div.textContent = val;
+        div.onclick = () => {
+          const next = (idx + 1) % items.length;
+          onSelect(items[next], next);
+          selectedTimeBadge.textContent = getDisplayTimeString();
+          localStorage.setItem('gc_alarmTime', get24HourString());
+          snapColumnToIndex(colEl, next, true);
+        };
+        colEl.appendChild(div);
+      });
+
+      let scrollTimeout;
+      colEl.addEventListener('scroll', () => {
+        if (isProgrammaticScroll) return;
+        const idx = Math.min(items.length - 1, Math.max(0, Math.round(colEl.scrollTop / ITEM_HEIGHT)));
+        Array.from(colEl.children).forEach((child, i) => {
+          child.classList.toggle('active', i === idx);
+        });
+        onSelect(items[idx], idx);
+        selectedTimeBadge.textContent = getDisplayTimeString();
+        localStorage.setItem('gc_alarmTime', get24HourString());
+
+        clearTimeout(scrollTimeout);
+        scrollTimeout = setTimeout(() => {
+          snapColumnToIndex(colEl, idx, true);
+        }, 90);
+      });
+    }
+
+    function renderRolodexView() {
+      selectedTimeBadge.style.display = 'inline';
+      selectedTimeBadge.textContent = getDisplayTimeString();
+
+      timeDisplayArea.innerHTML = `
+        <div class="stepper-row">
+          <button class="step-btn" data-col="hour" data-dir="1" aria-label="Hour up">▲</button>
+          <div class="step-spacer"></div>
+          <button class="step-btn" data-col="min" data-dir="1" aria-label="Minute up">▲</button>
+          <button class="step-btn" data-col="ampm" data-dir="1" aria-label="AM PM up">▲</button>
+        </div>
+        <div class="wheel-wrapper" id="wheelWrapper">
+          <div class="wheel-highlight"></div>
+          <div class="wheel-col" id="hourCol"></div>
+          <div class="wheel-colon">:</div>
+          <div class="wheel-col" id="minCol"></div>
+          <div class="wheel-col" id="ampmCol"></div>
+          <div class="wheel-fade"></div>
+        </div>
+        <div class="stepper-row">
+          <button class="step-btn" data-col="hour" data-dir="-1" aria-label="Hour down">▼</button>
+          <div class="step-spacer"></div>
+          <button class="step-btn" data-col="min" data-dir="-1" aria-label="Minute down">▼</button>
+          <button class="step-btn" data-col="ampm" data-dir="-1" aria-label="AM PM down">▼</button>
+        </div>
+      `;
+
+      const hourCol = document.getElementById('hourCol');
+      const minCol = document.getElementById('minCol');
+      const ampmCol = document.getElementById('ampmCol');
+
+      const hoursList = Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, '0'));
+      const minsList = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0'));
+      const ampmList = ["AM", "PM"];
+
+      buildWheel(hourCol, hoursList, (val) => { selectedHour = parseInt(val, 10); });
+      buildWheel(minCol, minsList, (val) => { selectedMin = parseInt(val, 10); });
+      buildWheel(ampmCol, ampmList, (val) => { selectedAmPm = val; });
+
+      const cols = {
+        hour: { el: hourCol, items: hoursList, get: () => selectedHour - 1,
+                set: (v) => { selectedHour = parseInt(v, 10); } },
+        min:  { el: minCol, items: minsList, get: () => selectedMin,
+                set: (v) => { selectedMin = parseInt(v, 10); } },
+        ampm: { el: ampmCol, items: ampmList, get: () => selectedAmPm === "AM" ? 0 : 1,
+                set: (v) => { selectedAmPm = v; } }
+      };
+      document.querySelectorAll('.step-btn').forEach(btn => {
+        btn.onclick = () => {
+          const c = cols[btn.dataset.col];
+          const dir = parseInt(btn.dataset.dir, 10);
+          const next = (c.get() + dir + c.items.length) % c.items.length;
+          c.set(c.items[next]);
+          selectedTimeBadge.textContent = getDisplayTimeString();
+          localStorage.setItem('gc_alarmTime', get24HourString());
+          snapColumnToIndex(c.el, next, true);
+        };
+      });
+
+      const hIdx = selectedHour - 1;
+      const mIdx = selectedMin;
+      const aIdx = selectedAmPm === "AM" ? 0 : 1;
+
+      wheelReady = false;
+      requestAnimationFrame(() => {
+        snapColumnToIndex(hourCol, hIdx, false);
+        snapColumnToIndex(minCol, mIdx, false);
+        snapColumnToIndex(ampmCol, aIdx, false);
+        setTimeout(() => { wheelReady = true; }, 120);
+      });
+    }
+
+    function renderSingleRowView(readWheel = true) {
+      const hourCol = document.getElementById('hourCol');
+      const minCol = document.getElementById('minCol');
+      const ampmCol = document.getElementById('ampmCol');
+
+      // Only read scroll positions once the initial snap has landed;
+      // reading earlier captures scrollTop=0 and rewrites the time to 01:00.
+      if (readWheel && wheelReady && hourCol && minCol && ampmCol) {
+        const hIdx = Math.min(11, Math.max(0, Math.round(hourCol.scrollTop / ITEM_HEIGHT)));
+        const mIdx = Math.min(59, Math.max(0, Math.round(minCol.scrollTop / ITEM_HEIGHT)));
+        const aIdx = Math.min(1, Math.max(0, Math.round(ampmCol.scrollTop / ITEM_HEIGHT)));
+        selectedHour = hIdx + 1;
+        selectedMin = mIdx;
+        selectedAmPm = aIdx === 0 ? "AM" : "PM";
+        localStorage.setItem('gc_alarmTime', get24HourString());
+      }
+
+      selectedTimeBadge.style.display = 'none';
+      timeDisplayArea.innerHTML = `
+        <div class="single-row-box" style="display:flex;">${getDisplayTimeString()}</div>
+      `;
+    }
+
+    function parse24HourToState(hhmm) {
+      const [hhStr, mmStr] = hhmm.split(':');
+      let h24 = parseInt(hhStr, 10);
+      const m = parseInt(mmStr, 10);
+      selectedAmPm = h24 >= 12 ? "PM" : "AM";
+      selectedHour = h24 % 12 === 0 ? 12 : h24 % 12;
+      selectedMin = m;
+    }
+
+
+    const DAY_NAMES = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    function repeatSummaryText() {
+      if (!repeatDays.length) return 'Once';
+      if (repeatDays.length === 7) return 'Every day';
+      const s = [...repeatDays].sort((a,b) => a-b);
+      if (s.join(',') === '1,2,3,4,5') return 'Weekdays';
+      if (s.join(',') === '0,6') return 'Weekends';
+      return s.map(d => DAY_NAMES[d]).join(' ');
+    }
+    function renderRepeatChips() {
+      document.querySelectorAll('#repeatChips .chip').forEach(chip => {
+        chip.classList.toggle('on', repeatDays.includes(parseInt(chip.dataset.day, 10)));
+      });
+      repeatSummary.textContent = repeatSummaryText();
+    }
+    function nextAlarmTarget(fromTs = Date.now()) {
+      const base = new Date(fromTs);
+      let h24 = selectedHour % 12;
+      if (selectedAmPm === "PM") h24 += 12;
+      for (let add = 0; add <= 8; add++) {
+        const t = new Date(base);
+        t.setDate(t.getDate() + add);
+        t.setHours(h24, selectedMin, 0, 0);
+        if (t.getTime() <= fromTs) continue;
+        if (repeatDays.length && !repeatDays.includes(t.getDay())) continue;
+        return t.getTime();
+      }
+      return null;
+    }
+    function updateSkipBtn() {
+      const show = isArmed && repeatDays.length && !isRinging && !snoozeEndTime && alarmTarget;
+      skipBtn.classList.toggle('hidden', !show);
+      if (show) {
+        const d = new Date(alarmTarget);
+        skipBtn.textContent = `Skip next (${d.toLocaleDateString([], { weekday: 'short' })} ${d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })})`;
+      }
+    }
+    function fmtTarget(ts) {
+      const d = new Date(ts);
+      const day = d.toLocaleDateString([], { weekday: 'short' });
+      const time = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      const mins = Math.max(0, Math.round((ts - Date.now()) / 60000));
+      const inTxt = mins >= 60 ? `in ${Math.floor(mins/60)}h ${mins%60}m` : `in ${mins}m`;
+      const rep = repeatDays.length ? ` · ${repeatSummaryText()}` : '';
+      return `Alarm set for ${day} ${time} (${inTxt})${rep}`;
+    }
+    function showArmedInfo(txt) {
+      armedInfo.textContent = txt || '';
+      armedInfo.classList.toggle('hidden', !txt);
+    }
+    function persistArmed() {
+      if (alarmTarget) localStorage.setItem('gc_alarmTarget', String(alarmTarget));
+      else localStorage.removeItem('gc_alarmTarget');
+      if (snoozeEndTime) localStorage.setItem('gc_snoozeEnd', String(snoozeEndTime));
+      else localStorage.removeItem('gc_snoozeEnd');
+    }
+    function oldIosStandalone() {
+      // Wake Lock resolves but does nothing in Home Screen apps before iOS 18.4.
+      const m = navigator.userAgent.match(/OS (\d+)_(\d+)/);
+      const standalone = navigator.standalone === true ||
+        (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+      if (!standalone || !m) return false;
+      const major = parseInt(m[1], 10), minor = parseInt(m[2], 10);
+      return major < 18 || (major === 18 && minor < 4);
+    }
+    function updateWakeWarn() {
+      let msg = '';
+      if (isArmed || isRinging) {
+        if (!('wakeLock' in navigator) || wakeLockState === 'unsupported') {
+          msg = '⚠ This browser cannot keep the screen awake. Keep the app open, plugged in, and set Auto-Lock to Never.';
+        } else if (oldIosStandalone()) {
+          msg = '⚠ On this iOS version the Home Screen app cannot keep the screen awake. Use a Safari tab instead, plugged in, Auto-Lock Never.';
+        } else if (wakeLockState === 'failed') {
+          msg = '⚠ Screen-awake lock failed. Keep the app open, plugged in, and set Auto-Lock to Never.';
+        }
+      }
+      wakeWarn.textContent = msg;
+      wakeWarn.classList.toggle('hidden', !msg);
+    }
+    async function acquireWakeLock() {
+      if (!('wakeLock' in navigator)) {
+        wakeLockState = 'unsupported';
+        updateWakeWarn();
+        return;
+      }
+      try {
+        if (!wakeLock && document.visibilityState === 'visible') {
+          wakeLock = await navigator.wakeLock.request('screen');
+          wakeLockState = 'held';
+          wakeLock.addEventListener('release', () => {
+            wakeLock = null;
+            if (wakeLockState === 'held') wakeLockState = 'unknown';
+            updateWakeWarn();
+          });
+        }
+      } catch (e) {
+        wakeLock = null;
+        wakeLockState = 'failed';
+      }
+      updateWakeWarn();
+    }
+    function releaseWakeLock() {
+      try { if (wakeLock) wakeLock.release(); } catch (e) {}
+      wakeLock = null;
+      wakeLockState = 'unknown';
+      updateWakeWarn();
+    }
+    function setPlaybackAudioSession() {
+      // iOS: Web Audio defaults to the ambient channel, which the silent
+      // switch mutes. 'playback' routes it like music (Safari 16.4+).
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+    }
+    document.addEventListener('pointerdown', () => {
+      setPlaybackAudioSession();
+      if ((isArmed || isRinging) && audioCtx && audioCtx.state !== 'running') {
+        audioCtx.resume().then(() => {
+          audioStateLabel.textContent = `Audio Engine: ${audioCtx.state.toUpperCase()}`;
+          if (isArmed && !isRinging && alarmTarget) showArmedInfo(fmtTarget(alarmTarget));
+        }).catch(() => {});
+      }
+      if (isArmed || isRinging) acquireWakeLock();
+    }, { capture: true });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        if (isArmed || isRinging) acquireWakeLock();
+        if (isRinging && audioCtx && audioCtx.state !== 'running') audioCtx.resume().catch(() => {});
+        updateClockAndDate();
+      }
+    });
+
+    function enterNightClock() {
+      nightClockOn = true;
+      nightOverlay.classList.remove('hidden');
+      updateNightClock();
+    }
+    function exitNightClock() {
+      nightClockOn = false;
+      nightOverlay.classList.add('hidden');
+    }
+    function updateNightClock() {
+      const now = new Date();
+      // Sunrise: brighten the nightstand screen over the last 10 minutes.
+      const target = snoozeEndTime || alarmTarget;
+      let sunrise = 0;
+      if (target) {
+        const minsTo = (target - Date.now()) / 60000;
+        if (minsTo <= 10 && minsTo > -1) sunrise = Math.min(1, Math.max(0, 1 - minsTo / 10));
+      }
+      const bg = [0,0,0].map((v,i) => Math.round(v + ([253,224,171][i] - v) * sunrise));
+      nightOverlay.style.backgroundColor = `rgb(${bg[0]},${bg[1]},${bg[2]})`;
+      nightTime.style.color = sunrise > 0.45 ? '#92400e' : '#9ca3af';
+      nightDate.style.color = sunrise > 0.45 ? '#b45309' : '#4b5563';
+      nightDate.textContent = now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
+      nightTime.textContent = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      if (snoozeEndTime) {
+        const mins = Math.max(0, Math.ceil((snoozeEndTime - Date.now()) / 60000));
+        nightAlarm.textContent = `Snoozing — resumes in ${mins} min`;
+      } else if (alarmTarget) {
+        nightAlarm.textContent = fmtTarget(alarmTarget);
+      } else {
+        nightAlarm.textContent = '';
+      }
+    }
+    nightOverlay.addEventListener('click', exitNightClock);
+
+    function loadSettings() {
+      const savedTime = localStorage.getItem('gc_alarmTime') || '07:30';
+      const savedRamp = localStorage.getItem('gc_rampDuration');
+      const savedNight = localStorage.getItem('gc_nightstand');
+      const savedPreset = localStorage.getItem('gc_preset');
+      const savedSwell = localStorage.getItem('gc_swellMode');
+      const savedRepeat = localStorage.getItem('gc_repeatDays');
+      const savedMaxVol = localStorage.getItem('gc_maxVolume');
+      const savedSnoozeMins = localStorage.getItem('gc_snoozeMins');
+
+      parse24HourToState(savedTime);
+      renderRolodexView();
+
+      if (savedRamp) {
+        rampSlider.value = savedRamp;
+        rampVal.textContent = `${savedRamp} sec`;
+      }
+      if (savedPreset && presets[savedPreset]) {
+        presetSelect.value = savedPreset;
+        presetDesc.textContent = presets[savedPreset].desc;
+      }
+      if (savedNight === 'true') document.body.classList.add('nightstand');
+      if (savedSwell === 'repeat' || savedSwell === 'hold') swellMode.value = savedSwell;
+      try {
+        const parsed = JSON.parse(savedRepeat || '[]');
+        if (Array.isArray(parsed)) repeatDays = parsed.filter(d => d >= 0 && d <= 6);
+      } catch (e) { repeatDays = []; }
+      renderRepeatChips();
+      if (savedMaxVol) {
+        maxVolSlider.value = savedMaxVol;
+        maxVolVal.textContent = `${savedMaxVol}%`;
+      }
+      if (savedSnoozeMins && ['5','9','15'].includes(savedSnoozeMins)) {
+        snoozeSelect.value = savedSnoozeMins;
+      }
+      snoozeBtn.textContent = `Snooze (${snoozeSelect.value} min)`;
+      restoreArmed();
+    }
+
+
+    function restoreArmed() {
+      const savedTarget = parseInt(localStorage.getItem('gc_alarmTarget') || '', 10);
+      const savedSnooze = parseInt(localStorage.getItem('gc_snoozeEnd') || '', 10);
+      const now = Date.now();
+      if (savedSnooze && savedSnooze > now) {
+        isArmed = true; snoozeEndTime = savedSnooze;
+        renderSingleRowView(false);
+        statusBox.classList.add('active');
+        snoozeBtn.classList.add('hidden');
+        testBtn.classList.add('hidden');
+        previewBtn.classList.add('hidden');
+        armBtn.textContent = 'Cancel Snooze';
+        armBtn.className = 'armed';
+        showArmedInfo('Snooze restored — tap anywhere to enable sound.');
+        acquireWakeLock();
+        return;
+      }
+      if (!savedTarget) return;
+      if (savedTarget > now) {
+        isArmed = true; alarmTarget = savedTarget;
+        renderSingleRowView(false);
+        armBtn.textContent = 'Cancel Alarm';
+        armBtn.className = 'armed';
+        testBtn.classList.add('hidden');
+        previewBtn.classList.add('hidden');
+        showArmedInfo(fmtTarget(alarmTarget) + ' — tap anywhere to enable sound.');
+        acquireWakeLock();
+      } else if (now - savedTarget <= 15 * 60 * 1000) {
+        // Page was closed/reloaded across the alarm moment: ring now, late.
+        isArmed = true; alarmTarget = savedTarget;
+        showArmedInfo('Alarm time passed while the app was closed — ringing now.');
+        startChime();
+      } else if (repeatDays.length) {
+        isArmed = true;
+        alarmTarget = nextAlarmTarget();
+        persistArmed();
+        renderSingleRowView(false);
+        armBtn.textContent = 'Cancel Alarm';
+        armBtn.className = 'armed';
+        testBtn.classList.add('hidden');
+        previewBtn.classList.add('hidden');
+        showArmedInfo('Last alarm was missed (app closed). ' + fmtTarget(alarmTarget) + ' — tap anywhere to enable sound.');
+        acquireWakeLock();
+      } else {
+        alarmTarget = null; persistArmed();
+        showArmedInfo('Last alarm was missed (app closed) — set it again.');
+      }
+    }
+
+    rampSlider.oninput = () => {
+      rampVal.textContent = `${rampSlider.value} sec`;
+      localStorage.setItem('gc_rampDuration', rampSlider.value);
+    };
+    swellMode.onchange = () => localStorage.setItem('gc_swellMode', swellMode.value);
+    maxVolSlider.oninput = () => {
+      maxVolVal.textContent = `${maxVolSlider.value}%`;
+      localStorage.setItem('gc_maxVolume', maxVolSlider.value);
+    };
+    document.querySelectorAll('#repeatChips .chip').forEach(chip => {
+      chip.onclick = () => {
+        const day = parseInt(chip.dataset.day, 10);
+        repeatDays = repeatDays.includes(day)
+          ? repeatDays.filter(d => d !== day)
+          : [...repeatDays, day];
+        localStorage.setItem('gc_repeatDays', JSON.stringify(repeatDays));
+        renderRepeatChips();
+        if (isArmed && !isRinging && !snoozeEndTime) {
+          alarmTarget = nextAlarmTarget();
+          persistArmed();
+          showArmedInfo(fmtTarget(alarmTarget));
+        }
+      };
+    });
+    previewBtn.onclick = () => startChime('preview');
+    skipBtn.onclick = () => {
+      if (!alarmTarget || !repeatDays.length) return;
+      const skipped = new Date(alarmTarget);
+      alarmTarget = nextAlarmTarget(alarmTarget);
+      persistArmed();
+      skipNote = `Skipped ${skipped.toLocaleDateString([], { weekday: 'short' })}. `;
+      showArmedInfo(skipNote + fmtTarget(alarmTarget));
+      updateSkipBtn();
+    };
+    snoozeSelect.onchange = () => {
+      localStorage.setItem('gc_snoozeMins', snoozeSelect.value);
+      snoozeBtn.textContent = `Snooze (${snoozeSelect.value} min)`;
+    };
+    presetSelect.onchange = () => {
+      const p = presets[presetSelect.value];
+      presetDesc.textContent = p.desc;
+      localStorage.setItem('gc_preset', presetSelect.value);
+      if (isRinging) {
+        const kind = ringKind || 'alarm';
+        stopAudioNodes();
+        ringKind = null;
+        startChime(kind);
+      }
+    };
+    dimBtn.onclick = () => {
+      if (isArmed || snoozeEndTime) {
+        enterNightClock();
+      } else {
+        const isNight = document.body.classList.toggle('nightstand');
+        localStorage.setItem('gc_nightstand', isNight);
+      }
+    };
+
+    function initAudioNonBlocking() {
+      setPlaybackAudioSession();
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state !== 'running') {
+          audioCtx.resume().catch(() => {});
+        }
+        audioStateLabel.textContent = `Audio Engine: ${audioCtx.state.toUpperCase()}`;
+      } catch (e) {}
+    }
+
+    function stopAudioNodes() {
+      isRinging = false;
+      cancelAnimationFrame(animFrame);
+      if (melodyTimer) { clearInterval(melodyTimer); melodyTimer = null; }
+      activeOscillators.forEach(node => {
+        try {
+          if (node.stop) node.stop();
+          node.disconnect();
+        } catch (e) {}
+      });
+      activeOscillators = [];
+    }
+
+    function setControlsLocked(locked) {
+      [presetSelect, rampSlider, maxVolSlider, swellMode, snoozeSelect, dimBtn]
+        .forEach(el => { el.disabled = locked; });
+      document.querySelectorAll('#repeatChips .chip, .step-btn')
+        .forEach(el => { el.disabled = locked; });
+    }
+    async function startChime(kind = 'alarm') {
+      if (isRinging) return;
+      initAudioNonBlocking();
+      if (audioCtx && audioCtx.state !== 'running') {
+        await audioCtx.resume();
+      }
+      isRinging = true;
+      ringKind = kind;
+      if (kind === 'alarm') {
+        nightClockWasOn = nightClockOn;
+        exitNightClock();
+        snoozeEndTime = null;
+        persistArmed();
+      }
+      acquireWakeLock();
+      ringStartTime = audioCtx.currentTime;
+
+      const p = presets[presetSelect.value] || presets.musicbox;
+
+      if (kind !== 'preview') renderSingleRowView();
+      statusBox.classList.add('active');
+      statusLabel.textContent = kind === 'preview'
+        ? 'Previewing preset...'
+        : (swellMode.value === 'repeat' ? 'Chime Swelling (repeating)...' : 'Chime Ramping Up...');
+      armBtn.textContent = kind === 'preview' ? 'Stop Preview' : 'Stop Alarm';
+      armBtn.className = 'stop';
+      snoozeBtn.classList.toggle('hidden', kind !== 'alarm');
+      testBtn.classList.add('hidden');
+      previewBtn.classList.add('hidden');
+      if (kind === 'alarm') setControlsLocked(true);
+
+      const masterGain = audioCtx.createGain();
+      masterGain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+      masterGain.connect(audioCtx.destination);
+
+      const vibratoLFO = audioCtx.createOscillator();
+      const vibratoGain = audioCtx.createGain();
+      vibratoLFO.type = 'sine';
+      vibratoLFO.frequency.setValueAtTime(p.vibratoHz, audioCtx.currentTime);
+      vibratoGain.gain.setValueAtTime(p.vibratoDepth, audioCtx.currentTime);
+      vibratoLFO.connect(vibratoGain);
+      vibratoLFO.start();
+
+      activeOscillators = [vibratoLFO, vibratoGain, masterGain];
+
+      if (p.melody) {
+        // Melody presets: schedule one decaying note at a time through
+        // the same master gain, so ramp / cap / escalation still apply.
+        let noteIdx = 0;
+        const playNote = () => {
+          if (!isRinging) return;
+          const f = p.melody[noteIdx % p.melody.length];
+          noteIdx++;
+          window.__notesPlayed = (window.__notesPlayed || 0) + 1;
+          const t = audioCtx.currentTime;
+          const noteGain = audioCtx.createGain();
+          noteGain.gain.setValueAtTime(0.001, t);
+          noteGain.gain.exponentialRampToValueAtTime(p.gainScale, t + 0.02);
+          noteGain.gain.exponentialRampToValueAtTime(0.001, t + p.decaySec);
+          noteGain.connect(masterGain);
+          p.harmonics.forEach(([mult, amp]) => {
+            const osc = audioCtx.createOscillator();
+            const hGain = audioCtx.createGain();
+            osc.type = p.wave;
+            osc.frequency.setValueAtTime(f * mult, t);
+            hGain.gain.setValueAtTime(amp, t);
+            osc.connect(hGain);
+            hGain.connect(noteGain);
+            osc.start(t);
+            osc.stop(t + p.decaySec + 0.1);
+            osc.onended = () => {
+              try { osc.disconnect(); hGain.disconnect(); } catch (e) {}
+            };
+          });
+        };
+        playNote();
+        melodyTimer = setInterval(playNote, p.noteSec * 1000);
+      } else p.freqs.forEach(f => {
+        const osc = audioCtx.createOscillator();
+        const noteGain = audioCtx.createGain();
+        osc.type = p.wave;
+        osc.frequency.setValueAtTime(f, audioCtx.currentTime);
+        noteGain.gain.setValueAtTime(p.gainScale / p.freqs.length, audioCtx.currentTime);
+
+        vibratoGain.connect(osc.frequency);
+        osc.connect(noteGain);
+        noteGain.connect(masterGain);
+
+        osc.start();
+        activeOscillators.push(osc, noteGain);
+      });
+
+      const duration = parseFloat(rampSlider.value);
+
+      const cap = parseFloat(maxVolSlider.value) / 100;
+      function updateEnvelope() {
+        if (!isRinging) return;
+        const elapsed = audioCtx.currentTime - ringStartTime;
+        const pulse = 0.6 + 0.4 * Math.sin(2.0 * Math.PI * p.pulseHz * elapsed);
+        let ramp, totalGain;
+        if (ringKind === 'preview') {
+          if (elapsed >= 5) { stopAll(); return; }
+          const fadeIn = Math.min(elapsed / 1.2, 1);
+          const fadeOut = elapsed > 4 ? Math.max(0, 5 - elapsed) : 1;
+          ramp = fadeIn * fadeOut;
+          totalGain = Math.max(0.001, ramp * pulse * Math.min(0.6, Math.max(cap * 0.6, 0.25)));
+          barFill.style.width = `${Math.round(elapsed / 5 * 100)}%`;
+          swellPct.textContent = `${Math.max(0, Math.ceil(5 - elapsed))}s`;
+          masterGain.gain.setTargetAtTime(totalGain, audioCtx.currentTime, 0.03);
+          animFrame = requestAnimationFrame(updateEnvelope);
+          return;
+        }
+        const cycleT = swellMode.value === 'repeat' ? elapsed % duration : Math.min(elapsed, duration);
+        const progress = cycleT / duration;
+        ramp = Math.pow(progress, 2.5);
+        // Escalation: slept through 3 minutes -> climb past the cap to full by 5.
+        let effCap = cap;
+        if (ringKind === 'alarm' && elapsed > 180) {
+          effCap = Math.min(1, cap + (elapsed - 180) / 120 * (1 - cap));
+          if (!statusLabel.textContent.startsWith('Escalating')) {
+            statusLabel.textContent = 'Escalating — tap Snooze or Stop';
+          }
+        }
+        totalGain = Math.max(0.001, ramp * pulse * effCap);
+        window.__lastGain = totalGain;
+
+        masterGain.gain.setTargetAtTime(totalGain, audioCtx.currentTime, 0.03);
+
+        const pct = Math.round(ramp * 100);
+        barFill.style.width = `${pct}%`;
+        swellPct.textContent = `${pct}%`;
+
+        animFrame = requestAnimationFrame(updateEnvelope);
+      }
+      updateEnvelope();
+    }
+
+    function stopAll() {
+      const wasAlarm = ringKind === 'alarm' || !!snoozeEndTime;
+      stopAudioNodes();
+      setControlsLocked(false);
+      ringKind = null;
+      statusBox.classList.remove('active');
+      barFill.style.width = '0%';
+      swellPct.textContent = '0%';
+      snoozeBtn.classList.add('hidden');
+      if (wasAlarm && repeatDays.length) {
+        // Repeat alarm: stopping today re-arms the next selected day.
+        isArmed = true;
+        snoozeEndTime = null;
+        alarmTarget = nextAlarmTarget();
+        persistArmed();
+        acquireWakeLock();
+        renderSingleRowView(false);
+        armBtn.textContent = 'Cancel Alarm';
+        armBtn.className = 'armed';
+        testBtn.classList.add('hidden');
+        previewBtn.classList.add('hidden');
+        showArmedInfo(fmtTarget(alarmTarget));
+        if (nightClockWasOn) enterNightClock();
+        return;
+      }
+      isArmed = false;
+      snoozeEndTime = null;
+      alarmTarget = null;
+      persistArmed();
+      releaseWakeLock();
+      showArmedInfo('');
+      renderRolodexView();
+      armBtn.textContent = 'Set Alarm';
+      armBtn.className = '';
+      testBtn.classList.remove('hidden');
+      previewBtn.classList.remove('hidden');
+    }
+
+    snoozeBtn.onclick = () => {
+      stopAudioNodes();
+      setControlsLocked(false);
+      ringKind = null;
+      isArmed = true;
+      snoozeEndTime = Date.now() + parseInt(snoozeSelect.value, 10) * 60 * 1000;
+      alarmTarget = null;
+      persistArmed();
+      acquireWakeLock();
+      renderSingleRowView();
+      snoozeBtn.classList.add('hidden');
+      barFill.style.width = '0%';
+      swellPct.textContent = '';
+      statusLabel.textContent = 'Snoozing...';
+      armBtn.textContent = 'Cancel Snooze';
+      armBtn.className = 'armed';
+      previewBtn.classList.add('hidden');
+      if (nightClockWasOn) enterNightClock();
+    };
+
+    armBtn.onclick = () => {
+      skipNote = '';
+      if (isRinging || snoozeEndTime) {
+        stopAll();
+      } else {
+        isArmed = !isArmed;
+        if (isArmed) {
+          renderSingleRowView();
+          alarmTarget = nextAlarmTarget();
+          persistArmed();
+          acquireWakeLock();
+          showArmedInfo(fmtTarget(alarmTarget));
+          armBtn.textContent = 'Cancel Alarm';
+          armBtn.className = 'armed';
+          testBtn.classList.add('hidden');
+          previewBtn.classList.add('hidden');
+        } else {
+          alarmTarget = null;
+          persistArmed();
+          releaseWakeLock();
+          showArmedInfo('');
+          renderRolodexView();
+          armBtn.textContent = 'Set Alarm';
+          armBtn.className = '';
+          testBtn.classList.remove('hidden');
+          previewBtn.classList.remove('hidden');
+        }
+      }
+      initAudioNonBlocking();
+    };
+
+    testBtn.onclick = () => startChime('test');
+
+    function updateClockAndDate() {
+      const now = new Date();
+      liveDate.textContent = now.toLocaleDateString([], {
+        weekday: 'long',
+        month: 'long',
+        day: 'numeric',
+        year: 'numeric'
+      });
+      liveClock.textContent = now.toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      });
+      if (nightClockOn) updateNightClock();
+      updateSkipBtn();
+      updateWakeWarn();
+
+      if (snoozeEndTime && !isRinging) {
+        const remainingMs = snoozeEndTime - Date.now();
+        if (remainingMs <= 0) {
+          startChime('alarm');
+        } else {
+          const totalSec = Math.ceil(remainingMs / 1000);
+          const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
+          const secs = String(totalSec % 60).padStart(2, '0');
+          statusLabel.textContent = `Snoozing — Resumes in ${mins}:${secs}`;
+        }
+        return;
+      }
+
+      if (isArmed && !isRinging && alarmTarget) {
+        if (Date.now() >= alarmTarget) {
+          alarmTarget = null;
+          startChime('alarm');
+        } else if (!armedInfo.textContent.includes('tap anywhere')) {
+          showArmedInfo(skipNote + fmtTarget(alarmTarget));
+        }
+      }
+    }
+
+    updateClockAndDate();
+    setInterval(updateClockAndDate, 250);
+    loadSettings();
+  </script>
+</body>
+</html>
