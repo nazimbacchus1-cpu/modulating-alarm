@@ -303,7 +303,7 @@
     <p class="note">
       Keep this app open &amp; plugged in overnight. While armed it keeps the screen awake — tap Nightstand for a dim clock-only screen. With Repeat days set, it re-arms itself after you stop it. Volume up; test once with the silent switch on.<br/>
       Tap <b>Share → Add to Home Screen</b> for full-screen mode.<br/>
-      <span style="opacity: 0.75; font-weight: 600;">Build v25</span>
+      <span style="opacity: 0.75; font-weight: 600;">Build v26</span>
     </p>
   </div>
 
@@ -781,12 +781,21 @@
       const mid = skyColor(hour, 1);
       return (mid[0] * 0.299 + mid[1] * 0.587 + mid[2] * 0.114) < 110;
     }
-    let lastSkyMinute = -1;
+    let lastSkyKey = '';
     function updateSky() {
+      // Sky (dark/light) only while the alarm is set — plain theme otherwise.
+      const skyOn = isArmed || isRinging || !!snoozeEndTime;
       const now = new Date();
-      const minuteKey = now.getHours() * 60 + now.getMinutes();
-      if (minuteKey === lastSkyMinute) return;
-      lastSkyMinute = minuteKey;
+      const key = (skyOn ? 'on-' : 'off-') + (now.getHours() * 60 + now.getMinutes());
+      if (key === lastSkyKey) return;
+      lastSkyKey = key;
+      if (!skyOn) {
+        document.body.style.background = '';
+        document.body.classList.remove('sky-dark');
+        const root = document.documentElement.style;
+        ['--card','--text','--sub','--border','--bg'].forEach(v => root.removeProperty(v));
+        return;
+      }
       const hour = now.getHours() + now.getMinutes() / 60;
       document.body.style.background = skyGradient(hour);
       const dark = skyIsDark(hour);
