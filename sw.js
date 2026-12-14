@@ -1,7 +1,7 @@
 // Modulating Alarm offline support.
 // Network-first for the page so updates land immediately when online,
 // cache fallback so the alarm still opens with no internet.
-const CACHE = 'modulating-alarm-v28';
+const CACHE = 'modulating-alarm-v29';
 const CORE = ['./', './index.html', './manifest.webmanifest'];
 
 self.addEventListener('install', (e) => {

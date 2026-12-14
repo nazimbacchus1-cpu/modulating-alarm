@@ -296,7 +296,10 @@
         <span id="swellPct">0%</span>
       </div>
       <div class="bar-bg"><div class="bar-fill" id="barFill"></div></div>
-      <div style="font-size: 12px; color: var(--sub);" id="audioStateLabel">Audio Engine: Ready</div>
+      <div class="row" style="margin-bottom:0;">
+        <div style="font-size: 12px; color: var(--sub);" id="audioStateLabel">Audio Engine: Ready</div>
+        <button class="pill" id="resetSoundBtn" style="font-size:12px; padding:4px 10px;">Reset Sound</button>
+      </div>
     </div>
 
     <button class="secondary" id="testBtn">Test Modulating Chime</button>
@@ -304,7 +307,7 @@
     <p class="note">
       Keep this app open &amp; plugged in overnight. While armed it keeps the screen awake — tap Nightstand for a dim clock-only screen. With Repeat days set, it re-arms itself after you stop it. Volume up; test once with the silent switch on.<br/>
       Tap <b>Share → Add to Home Screen</b> for full-screen mode.<br/>
-      <span style="opacity: 0.75; font-weight: 600;">Build v28</span>
+      <span style="opacity: 0.75; font-weight: 600;">Build v29</span>
     </p>
   </div>
 
@@ -434,6 +437,7 @@
     const barFill = document.getElementById('barFill');
     const swellPct = document.getElementById('swellPct');
     const audioStateLabel = document.getElementById('audioStateLabel');
+    const resetSoundBtn = document.getElementById('resetSoundBtn');
     const dimBtn = document.getElementById('dimBtn');
     const swellMode = document.getElementById('swellMode');
     const armedInfo = document.getElementById('armedInfo');
@@ -900,6 +904,9 @@
         const parsed = JSON.parse(savedRepeat || '[]');
         if (Array.isArray(parsed)) repeatDays = parsed.filter(d => d >= 0 && d <= 6);
       } catch (e) { repeatDays = []; }
+      if (!localStorage.getItem('gc_repeatTouched')) {
+        repeatDays = [new Date().getDay()]; // alarm day defaults to today
+      }
       renderRepeatChips();
       if (savedMaxVol) {
         maxVolSlider.value = savedMaxVol;
@@ -978,6 +985,7 @@
           ? repeatDays.filter(d => d !== day)
           : [...repeatDays, day];
         localStorage.setItem('gc_repeatDays', JSON.stringify(repeatDays));
+        localStorage.setItem('gc_repeatTouched', '1');
         renderRepeatChips();
         if (isArmed && !isRinging && !snoozeEndTime) {
           alarmTarget = nextAlarmTarget();
@@ -1033,6 +1041,25 @@
         audioStateLabel.textContent = `Audio Engine: ${audioCtx.state.toUpperCase()}`;
       } catch (e) {}
     }
+
+    async function forceResetAudio() {
+      if (isRinging) stopAll();
+      if (audioCtx) { try { await audioCtx.close(); } catch (e) {} audioCtx = null; }
+      initAudioNonBlocking();
+      await Promise.race([
+        audioCtx.resume().catch(() => {}),
+        new Promise(r => setTimeout(r, 800))
+      ]);
+      try {
+        const buf = audioCtx.createBuffer(1, 1, 22050);
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        src.connect(audioCtx.destination);
+        src.start(0);
+      } catch (e) {}
+      audioStateLabel.textContent = `Audio Engine: ${audioCtx.state.toUpperCase()} (reset)`;
+    }
+    resetSoundBtn.onclick = () => forceResetAudio();
 
     function stopAudioNodes() {
       isRinging = false;
