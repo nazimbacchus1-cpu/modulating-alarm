@@ -307,7 +307,7 @@
     <p class="note">
       Keep this app open &amp; plugged in overnight. While armed it keeps the screen awake — tap Nightstand for a dim clock-only screen. With Repeat days set, it re-arms itself after you stop it. Volume up; test once with the silent switch on.<br/>
       Tap <b>Share → Add to Home Screen</b> for full-screen mode.<br/>
-      <span style="opacity: 0.75; font-weight: 600;">Build v29</span>
+      <span style="opacity: 0.75; font-weight: 600;">Build v30</span>
     </p>
   </div>
 
@@ -628,6 +628,21 @@
       });
       repeatSummary.textContent = repeatSummaryText();
     }
+    // Untouched default reads off the date: today if the set time is
+    // still ahead, tomorrow if it has passed — never a week away.
+    function applyDefaultRepeatDay() {
+      if (localStorage.getItem('gc_repeatTouched') || isArmed || isRinging) return;
+      let h24 = selectedHour % 12;
+      if (selectedAmPm === 'PM') h24 += 12;
+      const now = new Date();
+      const t = new Date(now);
+      t.setHours(h24, selectedMin, 0, 0);
+      const day = t.getTime() > now.getTime() ? now.getDay() : (now.getDay() + 1) % 7;
+      if (repeatDays.length !== 1 || repeatDays[0] !== day) {
+        repeatDays = [day];
+        renderRepeatChips();
+      }
+    }
     function nextAlarmTarget(fromTs = Date.now()) {
       const base = new Date(fromTs);
       let h24 = selectedHour % 12;
@@ -904,10 +919,8 @@
         const parsed = JSON.parse(savedRepeat || '[]');
         if (Array.isArray(parsed)) repeatDays = parsed.filter(d => d >= 0 && d <= 6);
       } catch (e) { repeatDays = []; }
-      if (!localStorage.getItem('gc_repeatTouched')) {
-        repeatDays = [new Date().getDay()]; // alarm day defaults to today
-      }
       renderRepeatChips();
+      applyDefaultRepeatDay();
       if (savedMaxVol) {
         maxVolSlider.value = savedMaxVol;
         maxVolVal.textContent = `${savedMaxVol}%`;
@@ -1347,6 +1360,7 @@
       });
       paintGreeting(greeting);
       updateSky();
+      applyDefaultRepeatDay();
       if (nightClockOn) updateNightClock();
       updateSkipBtn();
       updateWakeWarn();
